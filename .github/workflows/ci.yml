@@ -42,7 +42,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          # The Firestore emulator of firebase-tools 16 needs Java 25 or later.
+          java-version: "25"
       - uses: actions/cache@v6
         with:
           path: ~/.cache/firebase/emulators
