@@ -12,6 +12,15 @@ import { ShareSync } from '../storage/shareSync'
 let backend: FirestoreShareBackend | null = null
 let hubBackend: FirestoreHubBackend | null = null
 
+/** The Firestore backends are shared by every dashboard of the page and built on first use. */
+function getBackend(): FirestoreShareBackend {
+  return (backend ??= new FirestoreShareBackend(dbReady))
+}
+
+function getHubBackend(): FirestoreHubBackend {
+  return (hubBackend ??= new FirestoreHubBackend(dbReady))
+}
+
 /**
  * Keeps the reply links of the open dashboard in step with it (see ShareSync), and returns the
  * replies not folded yet, to show on top of the dashboard. Editors also keep the hub of personal
@@ -20,14 +29,12 @@ let hubBackend: FirestoreHubBackend | null = null
 export function useShareSync({ docId, key, access }: DashboardRef, store: DashboardStore, locale: string): IncomingReply[] {
   const sync = useMemo(() => {
     if (isDemoRef({ docId })) return new ShareSync(demoShareBackend(), { docId, key, access }, store, { locale, ...demoShareSyncOptions })
-    backend ??= new FirestoreShareBackend(dbReady)
-    return new ShareSync(backend, { docId, key, access }, store, { locale })
+    return new ShareSync(getBackend(), { docId, key, access }, store, { locale })
   }, [docId, key, access, store, locale])
 
   const hubSync = useMemo(() => {
     if (isDemoRef({ docId }) || access !== 'edit') return null
-    hubBackend ??= new FirestoreHubBackend(dbReady)
-    return new HubSync(hubBackend, { docId, key, access }, store)
+    return new HubSync(getHubBackend(), { docId, key, access }, store)
   }, [docId, key, access, store])
 
   useEffect(() => {
