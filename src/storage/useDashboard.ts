@@ -7,6 +7,11 @@ import { isDemoRef, type DashboardRef } from './link'
 
 let demoSession: DemoSession | null = null
 
+/** The page's single demo session, built on first use with the seed of that first visit. */
+function getDemoSession(demo: { name: string; lang: 'en' | 'fr' }): DemoSession {
+  return (demoSession ??= new DemoSession(demo.name, undefined, demo.lang, DEMO_SHARE))
+}
+
 /**
  * Live session for the open dashboard; listening stops when the link changes
  * or the page unmounts. The demo lives in memory for the page's life: leaving it
@@ -17,7 +22,7 @@ export function useDashboard({ docId, key, access }: DashboardRef, demo: { name:
   const session = useMemo<DashboardStore>(
     () =>
       isDemoRef({ docId })
-        ? (demoSession ??= new DemoSession(demo.name, undefined, demo.lang, DEMO_SHARE))
+        ? getDemoSession(demo)
         : new DashboardSession(dbReady, { docId, key, access }),
     // The demo texts only seed the demo: switching language must not reset it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
