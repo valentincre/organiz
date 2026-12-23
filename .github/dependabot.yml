@@ -4,8 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Updates of `dependencies` ship in the site, so they are fixes and trigger a
+    # patch release; updates of `devDependencies` only touch the tooling.
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps)"
     # Major versions of the compiler and of the Node types follow the Node version
     # in .nvmrc, so they are upgraded by hand.
     ignore:
@@ -13,8 +16,15 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+    # One group per dependency type, so each grouped pull request gets the prefix above.
     groups:
-      npm-minor-patch:
+      npm-production:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      npm-development:
+        dependency-type: development
         update-types:
           - minor
           - patch
